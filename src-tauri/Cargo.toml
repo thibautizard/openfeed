@@ -22,6 +22,12 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sqlx = { version = "0.9.1", features = ["sqlite", "runtime-tokio", "migrate", "chrono"] }
+tokio = { version = "1.54.1", features = ["full"] }
+# Versions RC épinglées : doivent rester alignées sur celles exigées par tauri-specta.
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+specta = "=2.0.0-rc.28"
+specta-typescript = "=0.0.15"
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
