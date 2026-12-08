@@ -1,20 +1,20 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
+import * as React from "react"
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
 
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/spinner"
 import {
   useButtonFeedback,
   type ButtonFeedbackOptions,
   type ButtonStatus,
-} from "@/hooks/use-button-feedback";
+} from "@/hooks/use-button-feedback"
 
 const buttonVariants = cva(
-  "group/button relative inline-flex items-center justify-center rounded-md bg-clip-padding text-sm leading-none font-medium whitespace-nowrap inset-ring-(length:--hairline) inset-ring-transparent transition-[color,background-color,box-shadow,opacity,translate,scale] duration-200 ease-out-quint outline-none select-none focus-visible:ring-3 focus-visible:ring-focus-ring focus-visible:inset-ring-ring focus-visible:outline-hidden active:duration-100 active:not-aria-[haspopup]:not-aria-busy:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:inset-ring-destructive motion-safe:active:not-aria-[haspopup]:not-aria-busy:scale-[0.97] dark:aria-invalid:ring-destructive/40 dark:aria-invalid:inset-ring-destructive/50 forced-colors:border [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex items-center justify-center rounded-md bg-clip-padding text-sm font-medium whitespace-nowrap inset-ring-(length:--hairline) inset-ring-transparent transition-[color,background-color,box-shadow,opacity,translate,scale] duration-200 ease-out-quint outline-none select-none focus-visible:ring-3 focus-visible:ring-focus-ring focus-visible:inset-ring-ring focus-visible:outline-hidden active:duration-100 active:not-aria-[haspopup]:not-aria-busy:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:inset-ring-destructive motion-safe:active:not-aria-[haspopup]:not-aria-busy:scale-[0.97] dark:aria-invalid:ring-destructive/40 dark:aria-invalid:inset-ring-destructive/50 forced-colors:border [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -59,137 +59,140 @@ const buttonVariants = cva(
       size: "default",
       shape: "default",
     },
-  },
-);
+  }
+)
 
 type ButtonVariant = Exclude<
   NonNullable<VariantProps<typeof buttonVariants>["variant"]>,
   "success" | "error"
->;
+>
 
-type ButtonClickEvent = Parameters<NonNullable<ButtonPrimitive.Props["onClick"]>>[0];
+type ButtonClickEvent = Parameters<
+  NonNullable<ButtonPrimitive.Props["onClick"]>
+>[0]
 
 type ButtonProps = Omit<ButtonPrimitive.Props, "onClick"> &
   Omit<VariantProps<typeof buttonVariants>, "variant"> &
   ButtonFeedbackOptions & {
-    variant?: ButtonVariant | null;
-    onClick?: (event: ButtonClickEvent) => unknown;
-    feedback?: boolean;
-    loading?: boolean;
-    status?: ButtonStatus;
-    loadingLabel?: React.ReactNode;
-    successLabel?: React.ReactNode;
-    errorLabel?: React.ReactNode | ((error: unknown) => React.ReactNode);
-  };
+    variant?: ButtonVariant | null
+    onClick?: (event: ButtonClickEvent) => unknown
+    feedback?: boolean
+    loading?: boolean
+    status?: ButtonStatus
+    loadingLabel?: React.ReactNode
+    successLabel?: React.ReactNode
+    errorLabel?: React.ReactNode | ((error: unknown) => React.ReactNode)
+  }
 
-const stateTransitionTime = 220;
-const statuses: ButtonStatus[] = ["idle", "loading", "success", "error"];
-const quietVariants: ButtonVariant[] = ["ghost", "link"];
+const stateTransitionTime = 220
+const statuses: ButtonStatus[] = ["idle", "loading", "success", "error"]
+const quietVariants: ButtonVariant[] = ["ghost", "link"]
 const quietStatusClasses: Partial<Record<ButtonStatus, string>> = {
   success: "text-success hover:text-success",
-  error: "text-destructive hover:text-destructive motion-safe:animate-button-shake",
-};
+  error:
+    "text-destructive hover:text-destructive motion-safe:animate-button-shake",
+}
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
   return (
     typeof value === "object" &&
     value !== null &&
     typeof (value as PromiseLike<unknown>).then === "function"
-  );
+  )
 }
 
 function useStatusTransition(status: ButtonStatus) {
-  const [shown, setShown] = React.useState(status);
-  const [leaving, setLeaving] = React.useState<ButtonStatus | null>(null);
-  const [transitionKey, setTransitionKey] = React.useState(0);
+  const [shown, setShown] = React.useState(status)
+  const [leaving, setLeaving] = React.useState<ButtonStatus | null>(null)
+  const [transitionKey, setTransitionKey] = React.useState(0)
 
   if (status !== shown) {
-    setLeaving(shown);
-    setShown(status);
-    setTransitionKey((key) => key + 1);
+    setLeaving(shown)
+    setShown(status)
+    setTransitionKey((key) => key + 1)
   }
 
   React.useEffect(() => {
     if (leaving === null) {
-      return;
+      return
     }
-    const timer = setTimeout(() => setLeaving(null), stateTransitionTime);
-    return () => clearTimeout(timer);
-  }, [leaving, transitionKey]);
+    const timer = setTimeout(() => setLeaving(null), stateTransitionTime)
+    return () => clearTimeout(timer)
+  }, [leaving, transitionKey])
 
-  return { leaving, transitionKey };
+  return { leaving, transitionKey }
 }
 
 function useLayerWidth(status: ButtonStatus, active: boolean) {
-  const contentRef = React.useRef<HTMLSpanElement>(null);
-  const layersRef = React.useRef(new Map<ButtonStatus, HTMLElement>());
-  const observerRef = React.useRef<ResizeObserver | null>(null);
-  const statusRef = React.useRef(status);
+  const contentRef = React.useRef<HTMLSpanElement>(null)
+  const layersRef = React.useRef(new Map<ButtonStatus, HTMLElement>())
+  const observerRef = React.useRef<ResizeObserver | null>(null)
+  const statusRef = React.useRef(status)
 
   const applyWidth = React.useCallback(() => {
-    const content = contentRef.current;
-    const layer = layersRef.current.get(statusRef.current);
+    const content = contentRef.current
+    const layer = layersRef.current.get(statusRef.current)
     if (!content || !layer) {
-      return;
+      return
     }
-    const natural = parseFloat(getComputedStyle(layer).width);
+    const natural = parseFloat(getComputedStyle(layer).width)
     if (!Number.isFinite(natural)) {
-      return;
+      return
     }
-    content.style.width = `${natural}px`;
+    content.style.width = `${natural}px`
     if (!content.hasAttribute("data-measured")) {
-      requestAnimationFrame(() => content.setAttribute("data-measured", ""));
+      requestAnimationFrame(() => content.setAttribute("data-measured", ""))
     }
-  }, []);
+  }, [])
 
   React.useLayoutEffect(() => {
-    statusRef.current = status;
+    statusRef.current = status
     if (active) {
-      applyWidth();
+      applyWidth()
     }
-  }, [active, applyWidth, status]);
+  }, [active, applyWidth, status])
 
   React.useLayoutEffect(() => {
     if (!active || typeof ResizeObserver === "undefined") {
-      return;
+      return
     }
-    const observer = new ResizeObserver(applyWidth);
-    observerRef.current = observer;
-    layersRef.current.forEach((layer) => observer.observe(layer));
-    document.fonts?.addEventListener?.("loadingdone", applyWidth);
+    const observer = new ResizeObserver(applyWidth)
+    observerRef.current = observer
+    layersRef.current.forEach((layer) => observer.observe(layer))
+    document.fonts?.addEventListener?.("loadingdone", applyWidth)
     return () => {
-      observer.disconnect();
-      observerRef.current = null;
-      document.fonts?.removeEventListener?.("loadingdone", applyWidth);
-    };
-  }, [active, applyWidth]);
+      observer.disconnect()
+      observerRef.current = null
+      document.fonts?.removeEventListener?.("loadingdone", applyWidth)
+    }
+  }, [active, applyWidth])
 
   const layerRef = React.useCallback((node: HTMLElement | null) => {
     if (!node) {
-      return;
+      return
     }
-    const layer = node.dataset.layer as ButtonStatus;
-    layersRef.current.set(layer, node);
-    observerRef.current?.observe(node);
+    const layer = node.dataset.layer as ButtonStatus
+    layersRef.current.set(layer, node)
+    observerRef.current?.observe(node)
     return () => {
-      observerRef.current?.unobserve(node);
+      observerRef.current?.unobserve(node)
       if (layersRef.current.get(layer) === node) {
-        layersRef.current.delete(layer);
+        layersRef.current.delete(layer)
       }
-    };
-  }, []);
+    }
+  }, [])
 
-  return { contentRef, layerRef };
+  return { contentRef, layerRef }
 }
 
 function composeHandlers<Event>(
   first: ((event: Event) => void) | undefined,
-  second: (event: Event) => void,
+  second: (event: Event) => void
 ) {
   return (event: Event) => {
-    first?.(event);
-    second(event);
-  };
+    first?.(event)
+    second(event)
+  }
 }
 
 function Button({
@@ -216,42 +219,51 @@ function Button({
   onBlur,
   ...props
 }: ButtonProps) {
-  const internal = useButtonFeedback({ resetAfter, onStatusChange, onError });
-  const status = statusProp ?? (loading ? "loading" : internal.status);
-  const requested = Boolean(feedback) || loading !== undefined || statusProp !== undefined;
-  const [enabled, setEnabled] = React.useState(requested);
+  const internal = useButtonFeedback({ resetAfter, onStatusChange, onError })
+  const status = statusProp ?? (loading ? "loading" : internal.status)
+  const requested =
+    Boolean(feedback) || loading !== undefined || statusProp !== undefined
+  const [enabled, setEnabled] = React.useState(requested)
   if (requested && !enabled) {
-    setEnabled(true);
+    setEnabled(true)
   }
 
-  const { leaving, transitionKey } = useStatusTransition(status);
-  const iconOnly = size?.startsWith("icon") ?? false;
-  const widthStatus = status === "loading" && loadingLabel === undefined ? "idle" : status;
-  const { contentRef, layerRef } = useLayerWidth(widthStatus, enabled && !iconOnly);
-  const isLoading = status === "loading";
-  const quiet = quietVariants.includes(variant ?? "default");
+  const { leaving, transitionKey } = useStatusTransition(status)
+  const iconOnly = size?.startsWith("icon") ?? false
+  const widthStatus =
+    status === "loading" && loadingLabel === undefined ? "idle" : status
+  const { contentRef, layerRef } = useLayerWidth(
+    widthStatus,
+    enabled && !iconOnly
+  )
+  const isLoading = status === "loading"
+  const quiet = quietVariants.includes(variant ?? "default")
   const resolvedVariant =
-    !quiet && status === "success" ? "success" : !quiet && status === "error" ? "error" : variant;
+    !quiet && status === "success"
+      ? "success"
+      : !quiet && status === "error"
+        ? "error"
+        : variant
   const resolvedErrorLabel =
     typeof errorLabel !== "function"
       ? errorLabel
       : internal.error !== undefined
         ? errorLabel(internal.error)
-        : "Failed";
+        : "Failed"
 
   const handleClick = (event: ButtonClickEvent) => {
     if (feedback && internal.isPending()) {
-      return;
+      return
     }
-    const result = onClick?.(event);
+    const result = onClick?.(event)
     if (feedback && isThenable(result)) {
-      internal.track(result);
+      internal.track(result)
     }
-  };
+  }
 
   const layerContent = (layer: ButtonStatus, animated: boolean) => {
     if (layer === "idle") {
-      return children;
+      return children
     }
     if (layer === "loading") {
       return (
@@ -259,7 +271,7 @@ function Button({
           <Spinner aria-hidden size={null} animated={animated} />
           {iconOnly ? null : loadingLabel}
         </>
-      );
+      )
     }
     if (layer === "success") {
       return (
@@ -267,20 +279,20 @@ function Button({
           <IconCircleCheck
             className={cn(
               animated &&
-                "motion-safe:[&>path:first-child]:animate-button-draw-circle motion-safe:[&>path:first-child]:[stroke-dasharray:57] motion-safe:[&>path:first-child]:[stroke-dashoffset:57] motion-safe:[&>path:last-child]:animate-button-draw-check motion-safe:[&>path:last-child]:[stroke-dasharray:9] motion-safe:[&>path:last-child]:[stroke-dashoffset:9]",
+                "motion-safe:[&>path:first-child]:animate-button-draw-circle motion-safe:[&>path:first-child]:[stroke-dasharray:57] motion-safe:[&>path:first-child]:[stroke-dashoffset:57] motion-safe:[&>path:last-child]:animate-button-draw-check motion-safe:[&>path:last-child]:[stroke-dasharray:9] motion-safe:[&>path:last-child]:[stroke-dashoffset:9]"
             )}
           />
           {iconOnly ? null : successLabel}
         </>
-      );
+      )
     }
     return (
       <>
         <IconAlertCircle />
         {iconOnly ? null : resolvedErrorLabel}
       </>
-    );
-  };
+    )
+  }
 
   const button = (
     <ButtonPrimitive
@@ -293,11 +305,17 @@ function Button({
       className={cn(
         buttonVariants({ variant: resolvedVariant, size, shape }),
         quiet && quietStatusClasses[status],
-        className,
+        className
       )}
       onClick={handleClick}
-      onPointerEnter={composeHandlers(onPointerEnter, internal.buttonProps.onPointerEnter)}
-      onPointerLeave={composeHandlers(onPointerLeave, internal.buttonProps.onPointerLeave)}
+      onPointerEnter={composeHandlers(
+        onPointerEnter,
+        internal.buttonProps.onPointerEnter
+      )}
+      onPointerLeave={composeHandlers(
+        onPointerLeave,
+        internal.buttonProps.onPointerLeave
+      )}
       onFocus={composeHandlers(onFocus, internal.buttonProps.onFocus)}
       onBlur={composeHandlers(onBlur, internal.buttonProps.onBlur)}
       {...props}
@@ -309,9 +327,10 @@ function Button({
           className="relative inline-grid grid-cols-[minmax(0,1fr)] place-items-center gap-[inherit] overflow-x-clip *:col-start-1 *:row-start-1 motion-safe:data-measured:transition-[width] motion-safe:data-measured:duration-220 motion-safe:data-measured:ease-[cubic-bezier(0.2,0,0,1)]"
         >
           {statuses.map((layer) => {
-            const active = layer === status;
-            const exiting = layer === leaving;
-            const namesButton = layer === "idle" && isLoading && loadingLabel === undefined;
+            const active = layer === status
+            const exiting = layer === leaving
+            const namesButton =
+              layer === "idle" && isLoading && loadingLabel === undefined
 
             return (
               <span
@@ -322,27 +341,29 @@ function Button({
                 aria-hidden={active || namesButton ? undefined : true}
                 className={cn(
                   "inline-flex items-center justify-center gap-[inherit] backface-hidden",
-                  !active && !exiting && "pointer-events-none absolute opacity-0",
+                  !active &&
+                    !exiting &&
+                    "pointer-events-none absolute opacity-0",
                   active &&
                     transitionKey > 0 &&
                     "origin-bottom motion-safe:animate-button-state-in motion-reduce:animate-in motion-reduce:animation-duration-150 motion-reduce:fade-in-0",
                   exiting &&
-                    "pointer-events-none origin-top opacity-0 motion-safe:animate-button-state-out",
+                    "pointer-events-none origin-top opacity-0 motion-safe:animate-button-state-out"
                 )}
               >
                 {layerContent(layer, active || exiting)}
               </span>
-            );
+            )
           })}
         </span>
       ) : (
         children
       )}
     </ButtonPrimitive>
-  );
+  )
 
   if (!enabled) {
-    return button;
+    return button
   }
 
   const announcement =
@@ -358,7 +379,7 @@ function Button({
           ? typeof resolvedErrorLabel === "string"
             ? resolvedErrorLabel
             : "Failed"
-          : "";
+          : ""
 
   return (
     <>
@@ -367,8 +388,8 @@ function Button({
         {announcement}
       </span>
     </>
-  );
+  )
 }
 
-export { Button, buttonVariants, useButtonFeedback };
-export type { ButtonProps, ButtonStatus, ButtonFeedbackOptions };
+export { Button, buttonVariants, useButtonFeedback }
+export type { ButtonProps, ButtonStatus, ButtonFeedbackOptions }

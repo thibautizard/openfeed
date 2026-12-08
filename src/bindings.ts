@@ -6,9 +6,28 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	listFolders: (options?: InvokeOptions) => __TAURI_INVOKE<Folder[]>("list_folders", undefined, options),
+	addFeed: (url: string, options?: InvokeOptions) => __TAURI_INVOKE<Feed_Serialize>("add_feed", { url }, options),
 };
 
 /* Types */
+export type AppError = { kind: "Db"; message: string } | { kind: "Http"; message: string } | { kind: "Parse"; message: string };
+
+export type Feed = Feed_Serialize | Feed_Deserialize;
+
+export type Feed_Deserialize = {
+	id: number,
+	title: string,
+	url: string,
+	site_url?: string | null,
+};
+
+export type Feed_Serialize = {
+	id: number,
+	title: string,
+	url: string,
+	site_url: string | null,
+};
+
 export type Folder = {
 	id: number,
 	name: string,

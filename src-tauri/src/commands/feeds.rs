@@ -1,3 +1,4 @@
+use crate::error::AppResult;
 use serde::Serialize;
 use sqlx::SqlitePool;
 use tauri::State;
@@ -13,19 +14,14 @@ pub struct Feed {
 
 #[tauri::command]
 #[specta::specta]
-pub async fn add_feed(pool: State<'_, SqlitePool>, url: String) -> Result<Feed, String> {
-    let err = |e: &dyn std::fmt::Display| e.to_string();
-
+pub async fn add_feed(pool: State<'_, SqlitePool>, url: String) -> AppResult<Feed> {
     // Fetch + parse
     let bytes = reqwest::get(&url)
-        .await
-        .map_err(|e| err(&e))?
-        .error_for_status()
-        .map_err(|e| err(&e))?
+        .await?
+        .error_for_status()?
         .bytes()
-        .await
-        .map_err(|e| err(&e))?;
-    let parsed = feed_rs::parser::parse(&bytes[..]).map_err(|e| err(&e))?;
+        .await?;
+    let parsed = feed_rs::parser::parse(&bytes[..])?;
 
     let title = parsed
         .title
@@ -34,7 +30,7 @@ pub async fn add_feed(pool: State<'_, SqlitePool>, url: String) -> Result<Feed, 
     let site_url = parsed.links.first().map(|l| l.href.clone());
 
     // Transaction : tout ou rien
-    let mut tx = pool.begin().await.map_err(|e| err(&e))?;
+    let mut tx = pool.begin().await?;
     let feed = sqlx::query_as::<_, Feed>(
         "INSERT INTO feeds (url, title, site_url) VALUES (?, ?, ?)
          RETURNING id, title, url, site_url",
@@ -43,8 +39,7 @@ pub async fn add_feed(pool: State<'_, SqlitePool>, url: String) -> Result<Feed, 
     .bind(&title)
     .bind(&site_url)
     .fetch_one(&mut *tx)
-    .await
-    .map_err(|e| err(&e))?;
+    .await?;
 
     for entry in parsed.entries {
         sqlx::query(
@@ -59,8 +54,8 @@ pub async fn add_feed(pool: State<'_, SqlitePool>, url: String) -> Result<Feed, 
             .bind(entry.summary.map(|s| s.content))
             .bind(entry.content.and_then(|c| c.body))
             .bind(entry.published.or(entry.updated).map(|d| d.timestamp().to_string()))
-            .execute(&mut *tx).await.map_err(|e| err(&e))?;
+            .execute(&mut *tx).await?;
     }
-    tx.commit().await.map_err(|e| err(&e))?;
+    tx.commit().await?;
     Ok(feed)
 }

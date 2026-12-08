@@ -1,4 +1,6 @@
 mod commands;
+mod error;
+
 use commands::{feeds, folders};
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 use tauri::Manager;

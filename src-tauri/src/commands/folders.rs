@@ -1,3 +1,4 @@
+use crate::error::AppResult;
 use serde::Serialize;
 use sqlx::SqlitePool;
 use tauri::State;
@@ -13,9 +14,10 @@ pub struct Folder {
 
 #[tauri::command]
 #[specta::specta]
-pub async fn list_folders(pool: State<'_, SqlitePool>) -> Result<Vec<Folder>, String> {
-    sqlx::query_as::<_, Folder>("SELECT id, name, position FROM folders ORDER BY position")
-        .fetch_all(pool.inner())
-        .await
-        .map_err(|e| e.to_string())
+pub async fn list_folders(pool: State<'_, SqlitePool>) -> AppResult<Vec<Folder>> {
+    let folders =
+        sqlx::query_as::<_, Folder>("SELECT id, name, position FROM folders ORDER BY position")
+            .fetch_all(pool.inner())
+            .await?;
+    Ok(folders)
 }
