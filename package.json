@@ -1,11 +1,16 @@
 {
   "name": "openfeed",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit",
+    "ci": "bun run build && bun run typecheck && bun run lint && bun run format:check",
     "preview": "vite preview",
     "tauri": "tauri"
   },
@@ -35,6 +40,8 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/")({
 
 function RouteComponent() {
   return (
-    <main>
+    <main className="p-8">
       <SaveButton />
     </main>
   );

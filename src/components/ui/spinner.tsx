@@ -1,11 +1,8 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 
-import {
-  useDelayedLoading,
-  type DelayedLoadingOptions,
-} from "@/hooks/use-delayed-loading"
+import { useDelayedLoading, type DelayedLoadingOptions } from "@/hooks/use-delayed-loading";
 
 const spinnerVariants = cva("shrink-0", {
   variants: {
@@ -19,21 +16,21 @@ const spinnerVariants = cva("shrink-0", {
   defaultVariants: {
     size: "default",
   },
-})
+});
 
-type SpinnerVariant = "ticks" | "ring"
+type SpinnerVariant = "ticks" | "ring";
 
 type SpinnerProps = Omit<React.ComponentProps<"svg">, "children"> &
   VariantProps<typeof spinnerVariants> & {
-    variant?: SpinnerVariant
-    label?: string
-    animated?: boolean
-    loading?: boolean
-    delay?: number
-    minDuration?: number
-  }
+    variant?: SpinnerVariant;
+    label?: string;
+    animated?: boolean;
+    loading?: boolean;
+    delay?: number;
+    minDuration?: number;
+  };
 
-const ticks = Array.from({ length: 8 }, (_, index) => index)
+const ticks = Array.from({ length: 8 }, (_, index) => index);
 
 function Spinner({
   className,
@@ -46,15 +43,14 @@ function Spinner({
   minDuration,
   ...props
 }: SpinnerProps) {
-  const delayed = useDelayedLoading(loading ?? false, { delay, minDuration })
-  const shown = loading === undefined || delayed
+  const delayed = useDelayedLoading(loading ?? false, { delay, minDuration });
+  const shown = loading === undefined || delayed;
 
   if (!shown) {
-    return null
+    return null;
   }
 
-  const hidden =
-    props["aria-hidden"] === true || props["aria-hidden"] === "true"
+  const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true";
 
   return (
     <svg
@@ -73,7 +69,7 @@ function Spinner({
         animated && "motion-reduce:animate-spinner-pulse",
         loading !== undefined &&
           "transition-opacity duration-200 ease-out motion-reduce:transition-none starting:opacity-0",
-        className
+        className,
       )}
       {...props}
     >
@@ -94,14 +90,7 @@ function Spinner({
         ))
       ) : (
         <>
-          <circle
-            cx="12"
-            cy="12"
-            r="9"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            opacity="0.2"
-          />
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" opacity="0.2" />
           <circle
             cx="12"
             cy="12"
@@ -116,8 +105,8 @@ function Spinner({
         </>
       )}
     </svg>
-  )
+  );
 }
 
-export { Spinner, spinnerVariants, useDelayedLoading }
-export type { DelayedLoadingOptions, SpinnerProps, SpinnerVariant }
+export { Spinner, spinnerVariants, useDelayedLoading };
+export type { DelayedLoadingOptions, SpinnerProps, SpinnerVariant };
